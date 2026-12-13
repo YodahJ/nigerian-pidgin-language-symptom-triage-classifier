@@ -49,7 +49,7 @@ export function ResultCard({ title, prediction }: ResultCardProps) {
           </div>
           <div>
             <h3 className="font-bold text-xl leading-tight">{prediction.label}</h3>
-            <p className="text-sm text-muted-foreground">Confidence: {(prediction.confidence * 100).toFixed(1)}%</p>
+            <p className="text-sm text-muted-foreground">Possible cause, not a diagnosis</p>
           </div>
         </div>
       </CardContent>

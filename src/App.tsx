@@ -2,24 +2,20 @@ import { useState, useEffect } from 'react';
 import { Disclaimer } from './components/Disclaimer';
 import { TriageForm } from './components/TriageForm';
 import { ResultsDisplay } from './components/ResultsDisplay';
-import { MetricsPanel } from './components/MetricsPanel';
-import { initializeEngine, getTriagePredictions, calculateMetrics } from './lib/triage-engine';
-import { TriageResult, ModelMetrics, TriageData } from './lib/types';
+import { initializeEngine, getTriagePredictions } from './lib/triage-engine';
+import { TriageResult } from './lib/types';
 import { Toaster } from 'sonner';
 import { Stethoscope } from 'lucide-react';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [results, setResults] = useState<TriageResult | null>(null);
-  const [metrics, setMetrics] = useState<{ modelA: ModelMetrics, modelB: ModelMetrics } | null>(null);
-  const [dataset, setDataset] = useState<TriageData[]>([]);
+  const [isUnclear, setIsUnclear] = useState(false);
 
   useEffect(() => {
     const init = async () => {
       try {
-        const data = await initializeEngine();
-        setDataset(data);
-        setMetrics(calculateMetrics(data));
+        await initializeEngine();
       } catch (error) {
         console.error('Failed to initialize engine:', error);
       } finally {
@@ -32,6 +28,7 @@ function App() {
   const handleTriage = (text: string) => {
     const pred = getTriagePredictions(text);
     setResults(pred);
+    setIsUnclear(pred === null);
   };
 
   return (
@@ -61,6 +58,12 @@ function App() {
           <TriageForm onTriage={handleTriage} isLoading={isLoading} />
           
           {results && <ResultsDisplay results={results} />}
+          {isUnclear && (
+            <div role="alert" className="bg-amber-50 border border-amber-300 rounded-lg p-4 text-amber-900">
+              <strong>We no sure.</strong> Abeg see a health worker. If e serious (you no fit breathe, chest pain,
+              heavy bleeding, fainting or fits), go hospital now now.
+            </div>
+          )}
         </div>
 
         <div className="mt-8 bg-white rounded-xl shadow-sm border p-6 text-center">
@@ -73,20 +76,9 @@ function App() {
             />
           </div>
           <p className="text-sm text-slate-600">
-            Just tell us how you de feel for Pidgin. Our AI go look am, check am twice, and tell you how urgent e be.
+            Just tell us how you de feel for Pidgin. Two simple models go compare am with example sentences and suggest how urgent e fit be. E fit dey wrong.
           </p>
         </div>
-
-        {metrics && (
-          <div className="mt-12">
-            <h2 className="text-lg font-bold mb-4 px-1">Model Performance & Monitoring</h2>
-            <MetricsPanel metrics={metrics} />
-            <p className="mt-4 text-xs text-muted-foreground text-center px-4">
-              Note: Accuracy is measured on local Pidgin dataset. 
-              Model B uses TF-IDF vectorization which better handles slang variations.
-            </p>
-          </div>
-        )}
       </main>
       <Toaster position="top-center" />
     </div>

@@ -20,7 +20,7 @@ export function ResultsDisplay({ results }: ResultsDisplayProps) {
       
       {results.modelA.top.label !== results.modelB.top.label && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-blue-800 text-sm">
-          <strong>Note:</strong> Models gave different results. Model B (Naive Bayes) is generally more accurate for Pidgin text patterns.
+          <strong>Note:</strong> The two models disagree. Please see a health worker to find out what is wrong.
         </div>
       )}
     </motion.div>
